@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Hall {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  name      String
+  type      String   @default("CREATOR") // GLOBAL or CREATOR
+  createdAt DateTime @default(now())
+  entries   Entry[]
+}
+
+model Entry {
+  id          String   @id @default(uuid())
+  hallId      String
+  nickname    String
+  phrase      String
+  amountCents Int      @default(0)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  hall        Hall     @relation(fields: [hallId], references: [id], onDelete: Cascade)
+
+  @@index([hallId])
+  @@index([amountCents(sort: Desc), createdAt(sort: Asc)])
+}
+
